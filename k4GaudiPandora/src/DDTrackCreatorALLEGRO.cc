@@ -271,9 +271,11 @@ bool DDTrackCreatorALLEGRO::PassesQualityCuts(const edm4hep::Track& pTrack,
     const float pT(std::sqrt(pX * pX + pY * pY));
     // AD: getRadiusOfInnermostHit() is not available for edm4hep::Track.
     // No hits are attached to the track so we cannot calculate it directly.
-    // We can caluclate it from the trackState AtFirstHit
-    const edm4hep::Vector3f posAtFirstHit(firstTrackState.referencePoint);
-    const float rInnermostHit = std::sqrt(posAtFirstHit.x * posAtFirstHit.x + posAtFirstHit.y * posAtFirstHit.y);
+    // We calculate it from the AtFirstHit track state, already copied into m_trackStateAtStart by GetTrackStates().
+    // (getTrackStates(0) is the AtIP state, whose reference point is near the origin.)
+    const pandora::CartesianVector posAtFirstHit(trackParameters.m_trackStateAtStart.Get().GetPosition());
+    const float rInnermostHit =
+        std::sqrt(posAtFirstHit.GetX() * posAtFirstHit.GetX() + posAtFirstHit.GetY() * posAtFirstHit.GetY());
 
     // reject track with zero pT or pZ (why for pZ?) or innermost hit beyond DCH
     if ((std::numeric_limits<float>::epsilon() > std::fabs(pT)) ||
