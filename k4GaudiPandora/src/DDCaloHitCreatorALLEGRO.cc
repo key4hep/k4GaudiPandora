@@ -246,7 +246,7 @@ void DDCaloHitCreatorALLEGRO::getBarrelCaloHitProperties(
   }
 
   const auto position(hit.getPosition());
-  const float phi = std::atan2(position.y, position.y);
+  const float phi = std::atan2(position.y, position.x);
   caloHitParameters.m_cellNormalVector = pandora::CartesianVector(std::cos(phi), std::sin(phi), 0);
 
   m_algorithm.debug() << "ALLEGRO getBarrelCaloHitProperties: physLayer: " << physicalLayer
