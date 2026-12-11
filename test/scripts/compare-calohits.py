@@ -20,6 +20,7 @@
 
 # A simple script to compare the hits from the Gaudi and Marlin output
 import argparse
+import math
 from podio.root_io import Reader
 
 parser = argparse.ArgumentParser(description="Compare hits from Gaudi and Marlin")
@@ -114,9 +115,19 @@ for i, frame_gaudi in enumerate(events_gaudi):
                 "Position",
                 # "Type",
             ]:
-                assert (
-                    getattr(hit_gaudi, f"get{attr}")() == getattr(hit_marlin, f"get{attr}")()
-                ), f"{attr} differ for hit {j}: {getattr(hit_gaudi, f'get{attr}')()} vs {getattr(hit_marlin, f'get{attr}')()}"
+                val_gaudi = getattr(hit_gaudi, f"get{attr}")()
+                val_marlin = getattr(hit_marlin, f"get{attr}")()
+                if attr == "Time":
+                    # The time of flight correction subtracted from the hit time can differ
+                    # by a float ULP between builds (e.g. FMA contraction), 10 fs is far
+                    # below any timing resolution
+                    assert math.isclose(
+                        val_gaudi, val_marlin, rel_tol=0, abs_tol=1e-5
+                    ), f"{attr} differ for hit {j}: {val_gaudi} vs {val_marlin}"
+                else:
+                    assert (
+                        val_gaudi == val_marlin
+                    ), f"{attr} differ for hit {j}: {val_gaudi} vs {val_marlin}"
 
     for relation_marlin, relation_gaudi in zip(
         args.marlin_relation, args.gaudi_relation
