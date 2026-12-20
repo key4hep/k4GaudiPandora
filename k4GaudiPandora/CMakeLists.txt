@@ -50,7 +50,7 @@ gaudi_add_module(k4GaudiPandoraPlugins
                       GSL::gsl
                       GSL::gslcblas # This seems to be necessary on Ubuntu 24.04 when linking with mold
                       nlohmann_json::nlohmann_json
-                      ${PandoraSDK_LIBRARIES}
+                      PandoraPFA::PandoraSDK
                       ${LCContent_LIBRARIES}
                     )
 if(K4GAUDIPANDORA_USE_DDKALTEST)
@@ -59,7 +59,11 @@ if(K4GAUDIPANDORA_USE_DDKALTEST)
 endif()
 
 target_include_directories(k4GaudiPandoraPlugins PRIVATE include)
-target_include_directories(k4GaudiPandoraPlugins SYSTEM PUBLIC ${PandoraSDK_INCLUDE_DIRS} PRIVATE ${LCContent_INCLUDE_DIRS})
+# PandoraSDK must come before DD4hep: on case-insensitive filesystems
+# "Xml/tinyxml.h" otherwise resolves to DD4hep's XML/tinyxml.h
+target_include_directories(k4GaudiPandoraPlugins SYSTEM BEFORE PRIVATE
+  $<TARGET_PROPERTY:PandoraPFA::PandoraSDK,INTERFACE_INCLUDE_DIRECTORIES>
+  ${LCContent_INCLUDE_DIRS})
 
 install(TARGETS k4GaudiPandoraPlugins
   EXPORT ${CMAKE_PROJECT_NAME}Targets
