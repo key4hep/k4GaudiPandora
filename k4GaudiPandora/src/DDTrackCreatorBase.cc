@@ -179,7 +179,6 @@ DDTrackCreatorBase::ExtractProngsAndSplits(const std::vector<const edm4hep::Vert
         // Extract the prong/split vertex information
         for (size_t iTrack = 0; iTrack < trackVec.size(); ++iTrack) {
           const auto& pTrack = trackVec[iTrack];
-          iTrack++;
           (0 == iTrack) ? m_parentTrackList.insert(GetTrackID(pTrack)) : m_daughterTrackList.insert(GetTrackID(pTrack));
           m_algorithm.debug() << "Prong or Split Track " << iTrack << ", nHits " << pTrack.getTrackerHits().size()
                               << endmsg;
